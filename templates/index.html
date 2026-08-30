@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>HYDRONEX | Disaster Intelligence System</title>
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}"
+>
+```
+
+</head>
+
+<body>
+
+```
+<!-- HEADER -->
+<header class="header">
+
+    <div class="logo">
+        🌊 HYDRONEX
+    </div>
+
+    <div class="tagline">
+        AI-Powered Flood Risk & Emergency Response System
+    </div>
+
+    <div class="system-status">
+        <span class="status-dot"></span>
+        SYSTEM ACTIVE
+    </div>
+
+</header>
+
+
+<!-- MAIN DASHBOARD -->
+<main class="dashboard">
+
+
+    <!-- LEFT SIDEBAR -->
+    <section class="sidebar">
+
+        <h2>🧠 AI Flood Risk Prediction</h2>
+
+        <div class="input-group">
+            <label>Rainfall (mm)</label>
+            <input
+                type="number"
+                id="rainfall"
+                value="160"
+            >
+        </div>
+
+
+        <div class="input-group">
+            <label>Water Level (m)</label>
+            <input
+                type="number"
+                step="0.1"
+                id="water_level"
+                value="4.8"
+            >
+        </div>
+
+
+        <div class="input-group">
+            <label>Elevation (m)</label>
+            <input
+                type="number"
+                id="elevation"
+                value="2"
+            >
+        </div>
+
+
+        <div class="input-group">
+            <label>Humidity (%)</label>
+            <input
+                type="number"
+                id="humidity"
+                value="97"
+            >
+        </div>
+
+
+        <div class="input-group">
+            <label>Historical Flood</label>
+
+            <select id="historical_flood">
+                <option value="0">
+                    No
+                </option>
+
+                <option value="1" selected>
+                    Yes
+                </option>
+            </select>
+        </div>
+
+
+        <button
+            class="predict-btn"
+            onclick="predictRisk()"
+        >
+            🔍 ANALYZE FLOOD RISK
+        </button>
+
+
+        <!-- RESULT -->
+        <div class="prediction-result" id="prediction-result">
+
+            <h3>AI Prediction Result</h3>
+
+            <div id="risk-level">
+                Waiting for analysis...
+            </div>
+
+            <div id="confidence">
+                Confidence: --
+            </div>
+
+        </div>
+
+
+        <!-- ALERTS -->
+        <div class="alerts">
+
+            <h2>⚠ Active Alerts</h2>
+
+            <div class="alert high">
+                🔴 HIGH FLOOD RISK
+                <small>
+                    Heavy rainfall detected
+                </small>
+            </div>
+
+            <div class="alert medium">
+                🟠 ROAD RISK
+                <small>
+                    Water level rising
+                </small>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAP SECTION -->
+    <section class="map-section">
+
+        <div class="map-header">
+
+            <div>
+                <h2>🗺️ Disaster Risk Map</h2>
+                <p>
+                    Kerala Emergency Monitoring System
+                </p>
+            </div>
+
+            <div class="map-legend">
+
+                <span>
+                    🟢 Safe
+                </span>
+
+                <span>
+                    🔴 Blocked
+                </span>
+
+                <span>
+                    🟠 Risk Zone
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- LEAFLET MAP -->
+        <div id="map"></div>
+
+
+        <!-- MAP CONTROLS -->
+        <div class="map-controls">
+
+            <button onclick="simulateFlood()">
+                🌧 Simulate Heavy Rain
+            </button>
+
+            <button onclick="simulateRoadBlock()">
+                🚧 Simulate Road Block
+            </button>
+
+            <button onclick="requestEmergency()">
+                🚑 Emergency Request
+            </button>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+
+<!-- BOTTOM SECTION -->
+<section class="bottom-dashboard">
+
+
+    <!-- EMERGENCY ROUTE -->
+    <div class="panel">
+
+        <h2>🚑 Emergency Route Management</h2>
+
+        <div class="route-info">
+
+            <div>
+                <span>Normal Route</span>
+                <strong id="normal-route">
+                    6.8 km — BLOCKED
+                </strong>
+            </div>
+
+            <div>
+                <span>Safe Route</span>
+                <strong id="safe-route">
+                    Calculating...
+                </strong>
+            </div>
+
+            <div>
+                <span>Estimated Time</span>
+                <strong id="eta">
+                    --
+                </strong>
+            </div>
+
+        </div>
+
+        <button
+            class="route-btn"
+            onclick="generateRoute()"
+        >
+            🧭 GENERATE SAFE ROUTE
+        </button>
+
+    </div>
+
+
+    <!-- GREEN CORRIDOR -->
+    <div class="panel">
+
+        <h2>🚦 Emergency Green Corridor</h2>
+
+        <div class="signals">
+
+            <div class="signal">
+
+                <span>
+                    Junction 1
+                </span>
+
+                <div
+                    class="light"
+                    id="signal1"
+                >
+                    🔴
+                </div>
+
+            </div>
+
+
+            <div class="signal">
+
+                <span>
+                    Junction 2
+                </span>
+
+                <div
+                    class="light"
+                    id="signal2"
+                >
+                    🔴
+                </div>
+
+            </div>
+
+
+            <div class="signal">
+
+                <span>
+                    Junction 3
+                </span>
+
+                <div
+                    class="light"
+                    id="signal3"
+                >
+                    🔴
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="green-btn"
+            onclick="activateGreenCorridor()"
+        >
+            🚑 ACTIVATE GREEN CORRIDOR
+        </button>
+
+    </div>
+
+
+    <!-- TRAFFIC MANAGEMENT -->
+    <div class="panel">
+
+        <h2>🚗 Adaptive Traffic Management</h2>
+
+        <div class="traffic-info">
+
+            <div>
+                North
+                <strong>
+                    15 vehicles
+                </strong>
+            </div>
+
+            <div>
+                South
+                <strong>
+                    42 vehicles
+                </strong>
+            </div>
+
+            <div>
+                East
+                <strong>
+                    18 vehicles
+                </strong>
+            </div>
+
+            <div>
+                West
+                <strong>
+                    10 vehicles
+                </strong>
+            </div>
+
+        </div>
+
+
+        <button
+            class="traffic-btn"
+            onclick="optimizeTraffic()"
+        >
+            📊 OPTIMIZE SIGNALS
+        </button>
+
+        <p id="traffic-result">
+            System waiting for traffic analysis...
+        </p>
+
+    </div>
+
+
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+
+    HYDRONEX © 2026 |
+    AI-Powered Disaster Intelligence & Emergency Response
+
+</footer>
+
+
+<!-- LEAFLET JAVASCRIPT -->
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<!-- HYDRONEX JAVASCRIPT -->
+<script
+    src="{{ url_for('static', filename='js/app.js') }}">
+</script>
+```
+
+</body>
+</html>
